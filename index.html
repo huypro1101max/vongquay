@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Quay May Mắn</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1a1a2e;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #162447;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        h1, h2, h3 {
+            color: #ffcc00;
+        }
+
+        #gameBox,
+        #adminLoginBox,
+        #adminBox,
+        #taskBox {
+            display: none;
+        }
+
+        input {
+            width: 80%;
+            max-width: 400px;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 2px solid #ffcc00;
+            background: #1a1a2e;
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background: #ffcc00;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 22px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 8px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            background: #555;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .user-info {
+            background: #0f3460;
+            padding: 12px;
+            border-radius: 10px;
+            color: #ffcc00;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 470px;
+            height: 470px;
+            max-width: 90vw;
+            max-height: 90vw;
+            margin: 20px auto;
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 10px solid #ffcc00;
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+
+            background: conic-gradient(
+                from -30deg,
+                #e94560 0deg 60deg,
+                #533483 60deg 120deg,
+                #0f3460 120deg 180deg,
+                #e94560 180deg 240deg,
+                #533483 240deg 300deg,
+                #0f3460 300deg 360deg
+            );
+        }
+
+        .wheel-item {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 145px;
+            min-height: 35px;
+            margin-left: -72.5px;
+            margin-top: -17.5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 3px rgba(0,0,0,.9);
+            pointer-events: none;
+        }
+
+        .wheel-item:nth-child(1) {
+            transform: rotate(0deg) translateY(-150px) rotate(0deg);
+        }
+
+        .wheel-item:nth-child(2) {
+            transform: rotate(60deg) translateY(-150px) rotate(-60deg);
+        }
+
+        .wheel-item:nth-child(3) {
+            transform: rotate(120deg) translateY(-150px) rotate(-120deg);
+        }
+
+        .wheel-item:nth-child(4) {
+            transform: rotate(180deg) translateY(-150px) rotate(-180deg);
+        }
+
+        .wheel-item:nth-child(5) {
+            transform: rotate(240deg) translateY(-150px) rotate(-240deg);
+        }
+
+        .wheel-item:nth-child(6) {
+            transform: rotate(300deg) translateY(-150px) rotate(-300deg);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 42px solid #ffcc00;
+            z-index: 10;
+        }
+
+        #result {
+            min-height: 35px;
+            margin-top: 15px;
+            color: #00ff88;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .add-turn-btn {
+            background: #00c875;
+            color: white;
+        }
+
+        .back-btn {
+            background: #e94560;
+            color: white;
+        }
+
+        .youtube-btn {
+            background: #ff0000;
+            color: white;
+        }
+
+        .claim-btn {
+            background: #00c875;
+            color: white;
+        }
+
+        .task-info,
+        .history-box {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .task-item {
+            background: #1a1a2e;
+            border: 2px solid #ffcc00;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .history-box {
+            text-align: left;
+        }
+
+        .history-box h3 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        #playerHistory {
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #1a1a2e;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 5px solid #ffcc00;
+            font-weight: bold;
+        }
+
+        .history-empty {
+            color: #aaa;
+            text-align: center;
+            padding: 10px;
+        }
+
+        #adminBox {
+            overflow-x: auto;
+        }
+
+        #adminBox table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        #adminBox th,
+        #adminBox td {
+            border: 1px solid #555;
+            padding: 10px;
+            text-align: center;
+        }
+
+        #adminBox th {
+            color: #ffcc00;
+            background: #0f3460;
+        }
+
+        .admin-link {
+            margin-top: 20px;
+            color: #aaa;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .admin-link:hover {
+            color: #ffcc00;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .wheel-container {
+                width: 90vw;
+                height: 90vw;
+            }
+
+            .wheel-item {
+                width: 100px;
+                margin-left: -50px;
+                font-size: 13px;
+            }
+
+            .wheel-item:nth-child(1) {
+                transform: rotate(0deg) translateY(-28vw) rotate(0deg);
+            }
+
+            .wheel-item:nth-child(2) {
+                transform: rotate(60deg) translateY(-28vw) rotate(-60deg);
+            }
+
+            .wheel-item:nth-child(3) {
+                transform: rotate(120deg) translateY(-28vw) rotate(-120deg);
+            }
+
+            .wheel-item:nth-child(4) {
+                transform: rotate(180deg) translateY(-28vw) rotate(-180deg);
+            }
+
+            .wheel-item:nth-child(5) {
+                transform: rotate(240deg) translateY(-28vw) rotate(-240deg);
+            }
+
+            .wheel-item:nth-child(6) {
+                transform: rotate(300deg) translateY(-28vw) rotate(-300deg);
+            }
+
+            .user-info {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎡 Vòng Quay May Mắn</h1>
+
+    <!-- ĐĂNG NHẬP -->
+    <div id="loginBox">
+        <p>Nhập tên tài khoản để nhận ngay 2 lượt quay miễn phí!</p>
+
+        <input
+            type="text"
+            id="usernameInput"
+            placeholder="Nhập tên của bạn..."
+        >
+
+        <br>
+
+        <button onclick="loginUser()">
+            ĐĂNG NHẬP
+        </button>
+
+        <div class="admin-link" onclick="showAdminLogin()">
+            [⚙️ Xem Bảng Tổng Hợp (Admin)]
+        </div>
+    </div>
+
+
+    <!-- GIAO DIỆN GAME -->
+    <div id="gameBox">
+
+        <div class="user-info">
+            Tài khoản:
+            <span id="displayName"></span>
+            |
+            Lượt quay:
+            <span id="turnCount" style="color:#00ff88;">2</span>
+        </div>
+
+        <div class="wheel-container">
+
+            <div class="pointer"></div>
+
+            <div id="wheel">
+                <div class="wheel-item">-2k</div>
+                <div class="wheel-item">+10k</div>
+                <div class="wheel-item">-4k</div>
+                <div class="wheel-item">Mất lượt</div>
+                <div class="wheel-item">+5k</div>
+                <div class="wheel-item">May mắn lần sau</div>
+            </div>
+
+        </div>
+
+        <button id="spinBtn" onclick="spinWheel()">
+            QUAY NGAY
+        </button>
+
+        <br>
+
+        <button
+            class="add-turn-btn"
+            onclick="showTaskBox()"
+        >
+            ➕ THÊM 1 LƯỢT
+        </button>
+
+        <button
+            class="back-btn"
+            onclick="backToGameLogin()"
+        >
+            ⬅ QUAY LẠI
+        </button>
+
+        <div id="result"></div>
+
+
+        <!-- LỊCH SỬ QUAY CỦA NGƯỜI CHƠI -->
+        <div class="history-box">
+
+            <h3>📜 LỊCH SỬ QUAY CỦA BẠN</h3>
+
+            <div id="playerHistory"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANG NHIỆM VỤ -->
+    <div id="taskBox">
+
+        <button
+            class="back-btn"
+            onclick="backToGameFromTask()"
+        >
+            ⬅ QUAY LẠI GAME
+        </button>
+
+        <h2>🔓 Hoàn thành nhiệm vụ để nhận +1 lượt</h2>
+
+        <div class="task-info">
+
+            <div class="task-item">
+
+                <h3>📌 Bước 1: Đăng ký kênh</h3>
+
+                <p>
+                    Bấm vào nút bên dưới và đăng ký kênh YouTube.
+                </p>
+
+                <button
+                    class="youtube-btn"
+                    onclick="openChannel()"
+                >
+                    🔴 ĐĂNG KÝ KÊNH
+                </button>
+
+            </div>
+
+
+            <div class="task-item">
+
+                <h3>👍 Bước 2: Like và comment video</h3>
+
+                <p>
+                    Mở video, Like và để lại bình luận.
+                </p>
+
+                <button
+                    class="youtube-btn"
+                    onclick="openVideo()"
+                >
+                    ▶️ MỞ VIDEO
+                </button>
+
+            </div>
+
+
+            <div class="task-item">
+
+                <h3>🎁 Bước 3: Nhận lượt</h3>
+
+                <button
+                    id="claimBtn"
+                    class="claim-btn"
+                    onclick="claimTurn()"
+                    disabled
+                >
+                    🔒 HÃY HOÀN THÀNH NHIỆM VỤ
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ĐĂNG NHẬP ADMIN -->
+    <div id="adminLoginBox">
+
+        <button
+            class="back-btn"
+            onclick="backToLogin()"
+        >
+            ⬅ QUAY LẠI
+        </button>
+
+        <p>Nhập mật khẩu Admin:</p>
+
+        <input
+            type="password"
+            id="adminPassInput"
+            placeholder="Mật khẩu..."
+        >
+
+        <br>
+
+        <button onclick="verifyAdminPass()">
+            XÁC NHẬN
+        </button>
+
+    </div>
+
+
+    <!-- ADMIN -->
+    <div id="adminBox">
+
+        <button
+            class="back-btn"
+            onclick="closeAdmin()"
+        >
+            ⬅ ĐĂNG XUẤT ADMIN
+        </button>
+
+        <h2>📊 Bảng Tổng Hợp Người Chơi</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Tên</th>
+                    <th>Lượt còn</th>
+                    <th>Lịch sử phần thưởng</th>
+                    <th>Đăng nhập gần nhất</th>
+                </tr>
+            </thead>
+
+            <tbody id="adminTableBody"></tbody>
+
+        </table>
+
+        <button
+            class="back-btn"
+            onclick="clearData()"
+        >
+            🗑 XÓA TOÀN BỘ DỮ LIỆU
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const prizes = [
+        "-2k",
+        "+10k",
+        "-4k",
+        "Mất lượt",
+        "+5k",
+        "May mắn lần sau"
+    ];
+
+
+    const channelLink =
+        "https://www.youtube.com/channel/UCqEh31XvW1EmWO8w1XqWC3A";
+
+
+    const videoLink =
+        "https://www.youtube.com/watch?v=q9LTUtKBGMo";
+
+
+    let currentUser = "";
+    let turns = 2;
+    let isSpinning = false;
+    let totalDegree = 0;
+
+    let openedChannel = false;
+    let openedVideo = false;
+
+
+    function getUsersData() {
+
+        try {
+
+            return JSON.parse(
+                localStorage.getItem("wheel_users")
+            ) || {};
+
+        } catch (error) {
+
+            return {};
+
+        }
+
+    }
+
+
+    function saveUsersData(data) {
+
+        localStorage.setItem(
+            "wheel_users",
+            JSON.stringify(data)
+        );
+
+    }
+
+
+    function getCurrentTime() {
+
+        const now = new Date();
+
+        return now.toLocaleString(
+            "vi-VN",
+            {
+                hour12: false
+            }
+        );
+
+    }
+
+
+    /* =========================
+       ĐĂNG NHẬP NGƯỜI CHƠI
+       TÀI KHOẢN MỚI = 2 LƯỢT FREE
+    ========================== */
+
+    function loginUser() {
+
+        const username =
+            document
+                .getElementById("usernameInput")
+                .value
+                .trim();
+
+
+        if (username === "") {
+
+            alert("Vui lòng nhập tên tài khoản!");
+            return;
+
+        }
+
+
+        currentUser = username;
+
+        const users =
+            getUsersData();
+
+
+        /* TÀI KHOẢN MỚI */
+        if (!users[currentUser]) {
+
+            users[currentUser] = {
+
+                turns: 2,
+
+                history: [],
+
+                lastLogin: getCurrentTime()
+
+            };
+
+        } else {
+
+            /* CẬP NHẬT ĐĂNG NHẬP GẦN NHẤT */
+            users[currentUser].lastLogin =
+                getCurrentTime();
+
+        }
+
+
+        /* ĐẢM BẢO DỮ LIỆU CŨ KHÔNG BỊ LỖI */
+        if (
+            !Array.isArray(
+                users[currentUser].history
+            )
+        ) {
+
+            users[currentUser].history = [];
+
+        }
+
+
+        if (
+            typeof users[currentUser].turns !== "number"
+        ) {
+
+            users[currentUser].turns = 2;
+
+        }
+
+
+        saveUsersData(users);
+
+
+        turns =
+            users[currentUser].turns;
+
+
+        document
+            .getElementById("displayName")
+            .innerText =
+            currentUser;
+
+
+        document
+            .getElementById("turnCount")
+            .innerText =
+            turns;
+
+
+        document
+            .getElementById("result")
+            .innerText =
+            "";
+
+
+        document
+            .getElementById("loginBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("gameBox")
+            .style.display =
+            "block";
+
+
+        updateSpinButton();
+
+        loadPlayerHistory();
+
+    }
+
+
+    /* =========================
+       CẬP NHẬT NÚT QUAY
+    ========================== */
+
+    function updateSpinButton() {
+
+        const spinBtn =
+            document.getElementById("spinBtn");
+
+
+        if (turns <= 0) {
+
+            spinBtn.disabled = true;
+
+            spinBtn.innerText =
+                "HẾT LƯỢT QUAY";
+
+        } else {
+
+            spinBtn.disabled = false;
+
+            spinBtn.innerText =
+                "QUAY NGAY";
+
+        }
+
+    }
+
+
+    /* =========================
+       LỊCH SỬ QUAY NGƯỜI CHƠI
+    ========================== */
+
+    function loadPlayerHistory() {
+
+        const users =
+            getUsersData();
+
+
+        const historyBox =
+            document.getElementById(
+                "playerHistory"
+            );
+
+
+        historyBox.innerHTML = "";
+
+
+        if (
+            !currentUser ||
+            !users[currentUser]
+        ) {
+
+            historyBox.innerHTML =
+                `<div class="history-empty">
+                    Chưa có lịch sử quay.
+                </div>`;
+
+            return;
+
+        }
+
+
+        const history =
+            users[currentUser].history || [];
+
+
+        if (history.length === 0) {
+
+            historyBox.innerHTML =
+                `<div class="history-empty">
+                    Bạn chưa quay lần nào.
+                </div>`;
+
+            return;
+
+        }
+
+
+        /*
+           HIỆN LẦN QUAY MỚI NHẤT Ở TRÊN
+        */
+
+        const reversedHistory =
+            [...history].reverse();
+
+
+        reversedHistory.forEach(
+            (item, index) => {
+
+                const div =
+                    document.createElement("div");
+
+
+                div.className =
+                    "history-item";
+
+
+                const realIndex =
+                    history.length - index;
+
+
+                div.innerText =
+                    `Lần ${realIndex}: ${item}`;
+
+
+                historyBox.appendChild(div);
+
+            }
+        );
+
+    }
+
+
+    /* =========================
+       QUAY VÒNG QUAY
+    ========================== */
+
+    function spinWheel() {
+
+        if (
+            isSpinning ||
+            turns <= 0
+        ) {
+
+            return;
+
+        }
+
+
+        isSpinning = true;
+
+
+        turns--;
+
+
+        document
+            .getElementById("turnCount")
+            .innerText =
+            turns;
+
+
+        document
+            .getElementById("spinBtn")
+            .disabled =
+            true;
+
+
+        document
+            .getElementById("result")
+            .innerText =
+            "Đang quay...";
+
+
+        const prizeIndex =
+            Math.floor(
+                Math.random() * prizes.length
+            );
+
+
+        const sliceAngle =
+            360 / prizes.length;
+
+
+        const targetAngle =
+            (360 - prizeIndex * sliceAngle) % 360;
+
+
+        const currentAngle =
+            (
+                (totalDegree % 360) + 360
+            ) % 360;
+
+
+        const extraAngle =
+            (
+                targetAngle -
+                currentAngle +
+                360
+            ) % 360;
+
+
+        totalDegree +=
+            1800 + extraAngle;
+
+
+        document
+            .getElementById("wheel")
+            .style.transform =
+            `rotate(${totalDegree}deg)`;
+
+
+        setTimeout(() => {
+
+            isSpinning = false;
+
+
+            const reward =
+                prizes[prizeIndex];
+
+
+            document
+                .getElementById("result")
+                .innerText =
+                `🎉 Kết quả: ${reward}`;
+
+
+            const users =
+                getUsersData();
+
+
+            if (users[currentUser]) {
+
+                users[currentUser].turns =
+                    turns;
+
+
+                if (
+                    !Array.isArray(
+                        users[currentUser].history
+                    )
+                ) {
+
+                    users[currentUser].history = [];
+
+                }
+
+
+                users[currentUser].history.push(
+                    reward
+                );
+
+
+                saveUsersData(users);
+
+            }
+
+
+            loadPlayerHistory();
+
+            updateSpinButton();
+
+        }, 4000);
+
+    }
+
+
+    /* =========================
+       TRANG NHIỆM VỤ YOUTUBE
+    ========================== */
+
+    function showTaskBox() {
+
+        if (isSpinning) {
+
+            alert(
+                "Vui lòng đợi vòng quay kết thúc!"
+            );
+
+            return;
+
+        }
+
+
+        openedChannel = false;
+        openedVideo = false;
+
+
+        const claimBtn =
+            document.getElementById("claimBtn");
+
+
+        claimBtn.disabled = true;
+
+
+        claimBtn.innerText =
+            "🔒 HÃY HOÀN THÀNH NHIỆM VỤ";
+
+
+        document
+            .getElementById("gameBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("taskBox")
+            .style.display =
+            "block";
+
+    }
+
+
+    function openChannel() {
+
+        openedChannel = true;
+
+
+        window.open(
+            channelLink,
+            "_blank"
+        );
+
+
+        checkTasks();
+
+    }
+
+
+    function openVideo() {
+
+        openedVideo = true;
+
+
+        window.open(
+            videoLink,
+            "_blank"
+        );
+
+
+        checkTasks();
+
+    }
+
+
+    function checkTasks() {
+
+        if (
+            openedChannel &&
+            openedVideo
+        ) {
+
+            const claimBtn =
+                document.getElementById(
+                    "claimBtn"
+                );
+
+
+            claimBtn.disabled = false;
+
+
+            claimBtn.innerText =
+                "🎁 NHẬN +1 LƯỢT";
+
+        }
+
+    }
+
+
+    function claimTurn() {
+
+        if (
+            !openedChannel ||
+            !openedVideo
+        ) {
+
+            alert(
+                "Bạn chưa hoàn thành đủ nhiệm vụ!"
+            );
+
+            return;
+
+        }
+
+
+        turns++;
+
+
+        const users =
+            getUsersData();
+
+
+        if (users[currentUser]) {
+
+            users[currentUser].turns =
+                turns;
+
+
+            saveUsersData(users);
+
+        }
+
+
+        document
+            .getElementById("turnCount")
+            .innerText =
+            turns;
+
+
+        updateSpinButton();
+
+
+        openedChannel = false;
+        openedVideo = false;
+
+
+        document
+            .getElementById("taskBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("gameBox")
+            .style.display =
+            "block";
+
+
+        document
+            .getElementById("result")
+            .innerText =
+            "🎁 Bạn đã nhận thành công +1 lượt quay!";
+
+    }
+
+
+    function backToGameFromTask() {
+
+        document
+            .getElementById("taskBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("gameBox")
+            .style.display =
+            "block";
+
+    }
+
+
+    /* =========================
+       QUAY LẠI ĐĂNG NHẬP
+    ========================== */
+
+    function backToGameLogin() {
+
+        if (isSpinning) {
+
+            alert(
+                "Không thể quay lại khi vòng quay đang chạy!"
+            );
+
+            return;
+
+        }
+
+
+        document
+            .getElementById("gameBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("loginBox")
+            .style.display =
+            "block";
+
+
+        document
+            .getElementById("usernameInput")
+            .value =
+            currentUser;
+
+
+        currentUser = "";
+        totalDegree = 0;
+
+    }
+
+
+    /* =========================
+       ADMIN
+    ========================== */
+
+    function showAdminLogin() {
+
+        document
+            .getElementById("loginBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("adminLoginBox")
+            .style.display =
+            "block";
+
+    }
+
+
+    function backToLogin() {
+
+        document
+            .getElementById("adminLoginBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("loginBox")
+            .style.display =
+            "block";
+
+
+        document
+            .getElementById("adminPassInput")
+            .value =
+            "";
+
+    }
+
+
+    function verifyAdminPass() {
+
+        const pass =
+            document
+                .getElementById("adminPassInput")
+                .value;
+
+
+        if (pass === "abcd") {
+
+            document
+                .getElementById("adminLoginBox")
+                .style.display =
+                "none";
+
+
+            document
+                .getElementById("adminBox")
+                .style.display =
+                "block";
+
+
+            loadAdminTable();
+
+        } else {
+
+            alert("Sai mật khẩu Admin!");
+
+
+            document
+                .getElementById("adminPassInput")
+                .value =
+                "";
+
+        }
+
+    }
+
+
+    function closeAdmin() {
+
+        document
+            .getElementById("adminBox")
+            .style.display =
+            "none";
+
+
+        document
+            .getElementById("loginBox")
+            .style.display =
+            "block";
+
+
+        document
+            .getElementById("adminPassInput")
+            .value =
+            "";
+
+    }
+
+
+    /* =========================
+       BẢNG ADMIN
+    ========================== */
+
+    function loadAdminTable() {
+
+        const users =
+            getUsersData();
+
+
+        const tbody =
+            document.getElementById(
+                "adminTableBody"
+            );
+
+
+        tbody.innerHTML = "";
+
+
+        const names =
+            Object.keys(users);
+
+
+        if (names.length === 0) {
+
+            tbody.innerHTML =
+                `<tr>
+                    <td colspan="4">
+                        Chưa có người chơi!
+                    </td>
+                </tr>`;
+
+            return;
+
+        }
+
+
+        names.forEach(name => {
+
+            const user =
+                users[name];
+
+
+            const history =
+                Array.isArray(user.history) &&
+                user.history.length > 0
+                    ? user.history.join(", ")
+                    : "Chưa quay";
+
+
+            const lastLogin =
+                user.lastLogin ||
+                "Chưa có dữ liệu";
+
+
+            const tr =
+                document.createElement("tr");
+
+
+            const tdName =
+                document.createElement("td");
+
+            tdName.innerText =
+                name;
+
+
+            const tdTurns =
+                document.createElement("td");
+
+            tdTurns.innerText =
+                user.turns;
+
+
+            const tdHistory =
+                document.createElement("td");
+
+            tdHistory.innerText =
+                history;
+
+
+            const tdLogin =
+                document.createElement("td");
+
+            tdLogin.innerText =
+                lastLogin;
+
+
+            tr.appendChild(tdName);
+            tr.appendChild(tdTurns);
+            tr.appendChild(tdHistory);
+            tr.appendChild(tdLogin);
+
+            tbody.appendChild(tr);
+
+        });
+
+    }
+
+
+    /* =========================
+       XÓA DỮ LIỆU
+    ========================== */
+
+    function clearData() {
+
+        if (
+            confirm(
+                "Bạn có chắc muốn xóa toàn bộ dữ liệu người chơi không?"
+            )
+        ) {
+
+            localStorage.removeItem(
+                "wheel_users"
+            );
+
+
+            loadAdminTable();
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
