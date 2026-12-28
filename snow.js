@@ -12,7 +12,7 @@ btn.onclick = () => { on = !on; btn.style.opacity = on ? 1 : 0.4; held = null; }
 function resize() { c.width = innerWidth; c.height = innerHeight; }
 addEventListener('resize', resize); resize();
 const heights = new Map();
-const flakes = Array.from({ length: 140 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.5, a: 0.4 + Math.random() * 0.6, p: Math.random() * 6 }));
+const flakes = Array.from({ length: 220 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 0.6 + Math.random() ** 3 * 3, a: 0.35 + Math.random() * 0.55, p: Math.random() * 6 }));
 
 // các mặt để tuyết đọng: đáy màn hình, nút, ô nhập, tiêu đề
 function scan() {
@@ -106,7 +106,9 @@ function draw() {
   if (!on) return;
   scan();
   for (const f of flakes) {
-    f.y += f.r * 0.5; f.p += 0.02; f.x += Math.sin(f.p) * 0.5;
+    const wind = Math.sin(Date.now() / 4000) * 0.4;
+    f.y += 0.35 + f.r * 0.35; f.p += 0.01 + f.r * 0.004; f.x += Math.sin(f.p) * 0.4 + wind * f.r * 0.5;
+    f.x = (f.x + c.width) % c.width;
     const s = ledges.find(s => inside(s, f.x) && f.y >= s.y - hAt(s, f.x) && f.y < s.y - hAt(s, f.x) + 4);
     if (s || f.y > c.height) {
       if (s) { const i = col(s, f.x);
@@ -118,6 +120,11 @@ function draw() {
   g.globalAlpha = 1; g.shadowColor = '#7aa7d9'; g.shadowBlur = 4;
   g.fillStyle = '#eef6ff';
   for (const s of ledges) {
+    // làm mượt: tuyết cao trượt bớt sang chỗ thấp
+    for (let i = 0; i < s.h.length - 1; i++) {
+      const d = (s.h[i] - s.h[i + 1]) * 0.08;
+      s.h[i] -= d; s.h[i + 1] += d;
+    }
     g.beginPath(); g.moveTo(s.l, s.y);
     s.h.forEach((h, i) => g.lineTo(s.l + i * W, s.y - h));
     g.lineTo(s.l + s.w, s.y); g.fill();
