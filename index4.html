@@ -2163,6 +2163,20 @@
     }
 
 </script>
-<script src="snow.js"></script>
+<!-- <script src="snow.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+  // Pháo hoa ở vị trí ngẫu nhiên
+  setInterval(() => {
+    confetti({
+      particleCount: 80,
+      spread: 360,
+      startVelocity: 30,
+      ticks: 80,
+      origin: { x: Math.random(), y: Math.random() * 0.5 },
+      disableForReducedMotion: true
+    });
+  }, 900);
+</script>
 </body>
 </html>
