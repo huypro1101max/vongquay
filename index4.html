@@ -2165,18 +2165,41 @@
 </script>
 <!-- <script src="snow.js"></script> -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<button id="fwBtn" type="button"
+  style="position:fixed;right:16px;bottom:16px;z-index:9999;
+  padding:10px 14px;border:none;border-radius:20px;
+  background:#222;color:#fff;cursor:pointer">
+  🎆 Tắt pháo hoa
+</button>
+
 <script>
-  // Pháo hoa ở vị trí ngẫu nhiên
-  setInterval(() => {
+  const fwBtn = document.getElementById('fwBtn');
+  let fwTimer = null;
+
+  function banPhaoHoa() {
     confetti({
       particleCount: 80,
       spread: 360,
       startVelocity: 30,
       ticks: 80,
-      origin: { x: Math.random(), y: Math.random() * 0.5 },
-      disableForReducedMotion: true
+      origin: { x: Math.random(), y: Math.random() * 0.5 }
     });
-  }, 900);
+  }
+
+  function batTat() {
+    if (fwTimer) {
+      clearInterval(fwTimer);
+      fwTimer = null;
+      confetti.reset();
+      fwBtn.textContent = '🎆 Bật pháo hoa';
+    } else {
+      fwTimer = setInterval(banPhaoHoa, 900);
+      fwBtn.textContent = '🎆 Tắt pháo hoa';
+    }
+  }
+
+  fwBtn.addEventListener('click', batTat);
+  batTat(); // mở web là bật sẵn
 </script>
 </body>
 </html>
